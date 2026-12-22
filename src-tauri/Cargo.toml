@@ -1,0 +1,32 @@
+[package]
+name = "toolsku"
+version = "0.1.0"
+description = "ToolsKu - Aplikasi utilitas desktop offline untuk PDF dan gambar"
+authors = ["ToolsKu"]
+edition = "2021"
+
+[lib]
+name = "toolsku_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-process = "2"
+tauri-plugin-updater = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+lopdf = "0.35"
+image = { version = "0.25", features = ["jpeg", "png", "webp", "bmp", "tiff", "gif"] }
+flate2 = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["v4"] }
+rayon = "1"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+ort = { version = "=2.0.0-rc.10", features = ["ndarray"] }
+ndarray = "0.16"
+ureq = "2"

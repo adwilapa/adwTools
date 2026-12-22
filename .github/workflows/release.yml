@@ -1,0 +1,62 @@
+name: "Publish Release (Mac & Windows)"
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  publish-tauri:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: "macos-latest"
+            args: "--target aarch64-apple-darwin"
+            bin_name: "pdf-to-docx"
+          - platform: "windows-latest"
+            args: ""
+            bin_name: "pdf-to-docx.exe"
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Python for pdf2docx sidecar
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build standalone pdf2docx sidecar
+        run: |
+          python -m pip install --upgrade pip pyinstaller pdf2docx pymupdf
+          pyinstaller --onefile --name pdf-to-docx --distpath src-tauri/binaries python-worker/pdf_to_docx.py
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin' || '' }}
+
+      - name: Install Frontend Dependencies
+        run: npm ci
+
+      - name: Build and Upload to GitHub Releases
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "ToolsKu ${{ github.ref_name }}"
+          releaseBody: "Rilis otomatis ToolsKu untuk macOS (Apple Silicon) dan Windows."
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}
